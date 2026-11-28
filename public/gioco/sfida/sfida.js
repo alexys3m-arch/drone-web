@@ -381,7 +381,7 @@ function creaR2() {
   }
   const pericolo = o => o.tipo === 'scoglio' || o.tipo === 'barca' || o.tipo === 'gabbiano' || o.tipo === 'arco';
   const cima = o => o.tipo === 'scoglio' ? SEA - o.h : o.tipo === 'barca' ? onda(o.x) - 10 - o.alb : o.tipo === 'gabbiano' ? gabbianoY(o) : SEA - ARCO.alto;
-  const gabbianoY = o => SEA - o.q + Math.sin(S.A * 2 + o.ph) * 6;
+  const gabbianoY = o => SEA - o.q + Math.sin(S.A * (o.guardia ? 2.6 : 2) + o.ph) * (o.guardia ? 16 : 6);
   const delfinoPos = o => { const t = (S.A - o.t0) / 1.25; return t < 0 || t > 1 ? null : [o.x + t * 70, onda(o.x) - Math.sin(t * Math.PI) * 74, t]; };
   const pb = [[-15, -2], [-7, 3], [0, 3], [9, 8], [15, -2]], pa = [[-15, -10], [0, -7], [15, -10]];   // punti bassi e alti del drone
   const fondo = () => S.y + 7;
@@ -408,9 +408,11 @@ function creaR2() {
   function liberaY(x, y) { let t = y; S.ost.forEach(o => { if (!pericolo(o) || o.tipo === 'gabbiano') return; for (let d = -16; d <= 16; d += 8) { const yy = o.tipo === 'arco' ? null : tetto(o, x + d); if (yy != null) t = Math.min(t, yy - 22); } }); return t; }
   function nuovaPresa() {
     const x = S.cam + W2 + 50, cosa = !S.scudo && rnd() < .26 ? 'scudo' : 'batteria';
-    const y = cosa === 'batteria' ? SEA - 78 - rnd() * 46 : SEA - 46 - rnd() * 40;
-    S.ost.push({ tipo: 'presa', cosa, x, y: liberaY(x, y) });
-    S.presa = S.T + 5.5 + rnd() * 2.5;
+    const y = liberaY(x, cosa === 'batteria' ? SEA - 90 - rnd() * 36 : SEA - 46 - rnd() * 40);
+    S.ost.push({ tipo: 'presa', cosa, x, y });
+    // le batterie hanno un gabbiano di guardia: subito prima o subito dopo, alla stessa quota, che sale e scende
+    if (cosa === 'batteria') { const prima = rnd() < .5; S.ost.push({ tipo: 'gabbiano', x: x + (prima ? -44 : 46), q: SEA - y + (rnd() - .5) * 10, ph: rnd() * 6.28, guardia: true }); }
+    S.presa = S.T + 6.5 + rnd() * 3;
   }
   function prendi(o) {
     o.preso = true;
@@ -703,12 +705,14 @@ function creaR3() {
     barca: { x: 0, y: 0, vx: 0, vy: -26 }, vento: { x: 0, y: 0 }, raffica: null, prossima: 2.2, fine: 0, motivo: '', part: [], esito: null, vela: 0, foto: false, scia: [] };
   // geometria della barca, in coordinate della barca (prua verso l'alto)
   const SCAFI = [-24, 24], LUNG = 120, PADY = 34, ALBERO = -18;
-  const padPos = () => [S.barca.x, S.barca.y + PADY + Math.sin(S.A * 1.7) * 2.5];
+  // un punto della barca (in coordinate della barca, prua verso l'alto) nel mondo, tenendo conto della rotta
+  const aBordo = (dx, dy) => { const a = S.barca.rotta, c = Math.cos(a), s2 = Math.sin(a); return [S.barca.x + dx * c - dy * s2, S.barca.y + dx * s2 + dy * c]; };
+  const padPos = () => aBordo(0, PADY + Math.sin(S.A * 1.7) * 2.5);
   // la vela: un triangolo dall'albero verso poppa, piegato dal vento
   let lato = 1;
-  const velaPts = () => { if (Math.abs(S.vento.x) > 15) lato = S.vento.x > 0 ? 1 : -1; const b = S.barca; return [[b.x, b.y + ALBERO], [b.x + lato * 20, b.y + ALBERO + 22], [b.x + lato * 27, b.y + ALBERO + 46]]; };
+  const velaPts = () => { if (Math.abs(S.vento.x) > 15) lato = S.vento.x > 0 ? 1 : -1; return [aBordo(0, ALBERO), aBordo(lato * 20, ALBERO + 22), aBordo(lato * 27, ALBERO + 46)]; };
   const dentroTri = (p, t) => { const s = (a, b, c) => (a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1]); const d1 = s(p, t[0], t[1]), d2 = s(p, t[1], t[2]), d3 = s(p, t[2], t[0]); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
-  const sullaVela = p => dentroTri(p, velaPts()) || Math.hypot(p[0] - S.barca.x, p[1] - (S.barca.y + ALBERO)) < 6;
+  const sullaVela = p => { const m = aBordo(0, ALBERO); return dentroTri(p, velaPts()) || Math.hypot(p[0] - m[0], p[1] - m[1]) < 6; };
   function auto() {
     const p = padPos(), d = [p[0] - S.drone.x, p[1] - S.drone.y], dd = Math.hypot(d[0], d[1]);
     const vx = d[0] * 2.4 + S.barca.vx - S.vento.x * 1.0, vy = d[1] * 2.4 + S.barca.vy - S.vento.y * 1.0;
@@ -725,12 +729,16 @@ function creaR3() {
   function tick(dt) {
     S.A += dt;
     S.part.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; p.l -= dt; }); S.part = S.part.filter(p => p.l > 0);
-    S.barca.vx = Math.sin(S.A * .4) * 8; S.barca.x += S.barca.vx * dt; S.barca.y += S.barca.vy * dt;
+    // rotta: ogni 3-5 secondi la barca vira (fino a ±35°) e cambia un po' velocità
+    const B = S.barca;
+    if (S.mode === 'volo' && S.T > B.virata) { B.verso = (B.verso > 0 ? -1 : 1) * (.28 + rnd() * .34); B.vel = 24 + rnd() * 14; B.virata = S.T + 3 + rnd() * 2; if (S.T > 4 && !S.avvisoRotta) { S.avvisoRotta = true; toast('La barca cambia rotta: seguila'); } }
+    B.rotta += (B.verso - B.rotta) * Math.min(1, dt * .9); B.v += (B.vel - B.v) * Math.min(1, dt * .8);
+    B.vx = Math.sin(B.rotta) * B.v; B.vy = -Math.cos(B.rotta) * B.v; B.x += B.vx * dt; B.y += B.vy * dt;
     if (S.mode === 'schianto') { S.fine += dt; S.alt = Math.max(0, S.alt - 20 * dt); if (S.fine > 1.8) R.finito = true; hud(0, 'quota <b>0</b> m'); camera(dt); return; }
     if (S.mode === 'fine') { S.fine += dt; S.drone.x += S.barca.vx * dt; S.drone.y += S.barca.vy * dt; if (S.fine > 2) R.finito = true; camera(dt); return; }
     S.T += dt;
     // raffiche: sempre più forti, ognuna annunciata dalle strisce di vento
-    if (S.T > S.prossima && !S.raffica) { const forza = 32 + 34 * cl(S.T / DUR, 0, 1), a = (rnd() < .5 ? 0 : Math.PI) + (rnd() - .5) * .9; S.raffica = { t: -.8, dur: 1.3 + rnd() * .8, x: Math.cos(a) * forza, y: Math.sin(a) * forza * .6 }; suono('vento', forza / 90); if (!S.avvisato) { S.avvisato = true; toast('Guarda la manica: spingi contro il vento'); } }
+    if (S.T > S.prossima && !S.raffica) { const forza = 38 + 38 * cl(S.T / DUR, 0, 1), a = (rnd() < .5 ? 0 : Math.PI) + (rnd() - .5) * .9; S.raffica = { t: -.8, dur: 1.3 + rnd() * .8, x: Math.cos(a) * forza, y: Math.sin(a) * forza * .6 }; suono('vento', forza / 90); if (!S.avvisato) { S.avvisato = true; toast('Guarda la manica: spingi contro il vento'); } }
     if (S.raffica) { const r = S.raffica; r.t += dt; const k = r.t < 0 ? 0 : Math.sin(Math.PI * cl(r.t / r.dur, 0, 1)); S.vento.x = r.x * k; S.vento.y = r.y * k; if (r.t >= r.dur) { S.raffica = null; S.prossima = S.T + 1.6 + rnd() * 1.6; } }
     else { S.vento.x *= .9; S.vento.y *= .9; }
     const i = AUTO ? auto() : leva(), k = 1 - Math.exp(-dt / .22);
@@ -802,10 +810,10 @@ function creaR3() {
     // riflessi d'oro del tramonto
     for (let j = 0; j < 30; j++) { const x = S.cam.x - 150 + ((j * 53 + S.A * 6) % 300), y = S.cam.y - 260 + j * 19, vic = 1 - cl(Math.hypot(x - S.cam.x - 110, y - S.cam.y + 250) / 380, 0, 1); ctx.fillStyle = 'rgba(255,215,120,' + (.04 + .14 * vic) * (.6 + .4 * Math.sin(S.A * 3 + j * 1.3)) + ')'; ctx.fillRect(x, y, 10 + (j % 4) * 7, 1.6); }
     // schiuma della scia: nasce dietro gli scafi e si allarga
-    if (rnd() < .9) SCHIUMA.push([S.barca.x + (rnd() < .5 ? -24 : 24) + (rnd() - .5) * 6, S.barca.y + 58, 1 + rnd() * 1.5, 1]);
+    if (rnd() < .9) { const q = aBordo((rnd() < .5 ? -24 : 24) + (rnd() - .5) * 6, 58); SCHIUMA.push([q[0], q[1], 1 + rnd() * 1.5, 1]); }
     for (let j = SCHIUMA.length - 1; j >= 0; j--) { const f = SCHIUMA[j]; f[3] -= .006; f[2] += .03; if (f[3] <= 0) { SCHIUMA.splice(j, 1); continue; } dot(f[0], f[1], f[2], 'rgba(244,243,240,' + f[3] * .35 + ')'); }
     // onda di prua
-    [-24, 24].forEach(sx2 => { for (let j = 0; j < 5; j++) dot(S.barca.x + sx2 + (j - 2) * 3, S.barca.y - 62 + Math.abs(j - 2) * 2 + Math.sin(S.A * 6 + j) * .8, 1.3, 'rgba(244,243,240,.45)'); });
+    [-24, 24].forEach(sx2 => { for (let j = 0; j < 5; j++) { const q = aBordo(sx2 + (j - 2) * 3, -62 + Math.abs(j - 2) * 2 + Math.sin(S.A * 6 + j) * .8); dot(q[0], q[1], 1.3, 'rgba(244,243,240,.45)'); } });
     barca();
     // strisce di vento
     if (Math.hypot(S.vento.x, S.vento.y) > 12) { const a = Math.atan2(S.vento.y, S.vento.x), n = Math.hypot(S.vento.x, S.vento.y); for (let j = 0; j < 14; j++) { const t = ((S.A * 2.2 + j * .37) % 1), x = S.cam.x - 160 + ((j * 71) % 320) + Math.cos(a) * t * 120, y = S.cam.y - 300 + ((j * 113) % 600) + Math.sin(a) * t * 120; ctx.strokeStyle = 'rgba(244,243,240,' + (.25 * Math.sin(t * Math.PI) * n / 90) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); ctx.stroke(); } }
@@ -840,12 +848,12 @@ function creaR3() {
     manica();
     // indicatore della H quando è fuori schermo
     const p = padPos(), ps = [(p[0] - S.cam.x) * z + VW / 2, (p[1] - S.cam.y) * z + VH / 2];
-    if (S.mode === 'volo' && (ps[0] < 20 || ps[0] > VW - 20 || ps[1] < 90 || ps[1] > VH - 40)) { const px = cl(ps[0], 30, VW - 30), py = cl(ps[1], 110, VH - 70); dot(px, py, 15, GIALLO); ctx.fillStyle = '#111113'; ctx.font = "800 15px 'Syne', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', px, py + 1); ctx.textAlign = 'left'; }
+    if (S.mode === 'volo' && (ps[0] < 20 || ps[0] > VW - 20 || ps[1] < 90 || ps[1] > VH - 40)) { const px = cl(ps[0], 30, VW - 30), py = cl(ps[1], px > VW - 150 ? 200 : 110, VH - 70); dot(px, py, 15, GIALLO); ctx.fillStyle = '#111113'; ctx.font = "800 15px 'Syne', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', px, py + 1); ctx.textAlign = 'left'; }
     luce(.12);
   }
   function barca() {
     const b = S.barca, p = padPos(), rolla = Math.sin(S.A * 1.7) * .03;
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rolla);
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rotta + rolla);
     // scia della barca
     for (let j = 1; j < 9; j++) { ctx.strokeStyle = 'rgba(244,243,240,' + (.22 - j * .022) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-28 - j * 6, LUNG / 2 + j * 18); ctx.lineTo(-24, LUNG / 2 + j * 4); ctx.moveTo(28 + j * 6, LUNG / 2 + j * 18); ctx.lineTo(24, LUNG / 2 + j * 4); ctx.stroke(); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; SCAFI.forEach(sx => { rr(sx - 9 + 5, -LUNG / 2 + 7, 18, LUNG, 9); ctx.fill(); });
@@ -868,9 +876,10 @@ function creaR3() {
     if (S.mode === 'volo' && S.alt < ALT0 - .2) { ctx.strokeStyle = S.lento ? '#39d27a' : ROSSO; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(p[0], p[1], PAD + 6, -1.5708, -1.5708 + 6.2832 * (1 - S.alt / ALT0)); ctx.stroke(); }
     // albero e vela (sopra a tutto: il drone ci può sbattere)
     const v = velaPts(); poly(v, 'rgba(244,243,240,.92)'); ctx.strokeStyle = 'rgba(201,162,39,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(v[0][0], v[0][1]); ctx.lineTo(v[2][0], v[2][1]); ctx.stroke();
-    dot(b.x, b.y + ALBERO, 3.2, '#d9d4c8'); dot(b.x, b.y + ALBERO, 1.4, ROSSO);
+    const ma = aBordo(0, ALBERO); dot(ma[0], ma[1], 3.2, '#d9d4c8'); dot(ma[0], ma[1], 1.4, ROSSO);
   }
   // posizione iniziale: dietro la barca, un po' di lato
+  Object.assign(S.barca, { rotta: 0, verso: 0, v: 26, vel: 26, virata: 3 });
   S.barca.x = 0; S.barca.y = 0; S.drone.x = -70; S.drone.y = 230; S.cam.x = -30; S.cam.y = 140;
   const R = {
     nome: 'Il catamarano', comandi: 'leva', finito: false, tick, disegna, stato: S,
