@@ -18,6 +18,8 @@
   .live i{width:9px;height:9px;border-radius:50%;background:var(--rosso);animation:pulsa 1.2s infinite}
   @keyframes pulsa{50%{opacity:.25}}
   h1{font-size:34px;margin:4px 0 0}
+  .premioLive{margin:0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--giallo);background:rgba(255,210,31,.1);font:700 14px/1.35 'Space Mono',monospace;color:var(--giallo);text-align:center}
+  .premioLive[hidden]{display:none}
   .sfida{margin:0;font-size:16px;line-height:1.35;color:rgba(244,243,240,.85)}
   .podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-top:6px}
   .pd{text-align:center;border-radius:14px 14px 4px 4px;padding:10px 4px 12px;background:rgba(244,243,240,.06);border:1.5px solid rgba(244,243,240,.16)}
@@ -47,6 +49,7 @@
 <main>
   <div class="tag"><span>Quota Zero · minigioco</span><span class="live"><i></i>live</span></div>
   <h1>Batti <em>il pilota</em>.</h1>
+  <p class="premioLive" id="premioLive" hidden></p>
   <p class="sfida" id="sfida">Carico la classifica…</p>
   <div class="podio" id="podio"></div>
   <ol id="lista"></ol>
@@ -58,6 +61,7 @@
   </section>
   <div class="cta"><span>Gioca adesso dal telefono</span><b>quotazerodrone.it/gioco</b></div>
 </main>
+<script src="/gioco/premio.js"></script>
 <script>
 (function () {
   const q = new URLSearchParams(location.search), evento = q.get('evento') || 'sfida';
@@ -91,6 +95,9 @@
     try { obiettivoComune(await fetch('/api/statistiche?giorni=1&evento=' + encodeURIComponent(evento), { cache: 'no-store' }).then(r => r.json())); } catch (_) {}
   }
   // classifica ogni 5 secondi, obiettivo ogni 20: poche letture sul database anche in dirette lunghe
+  // gara a premi: conto alla rovescia in grande
+  const Z = window.QZPremio;
+  if (Z && Z.attivo && evento === Z.evento) { const el = $('premioLive'); el.hidden = false; const t = () => { el.innerHTML = Z.aperta() ? '🏆 IN PALIO UNA RIPRESA COL DRONE<br>chiude tra ' + Z.manca() : '🏆 GARA CHIUSA: ecco il vincitore'; }; t(); setInterval(t, 1000); }
   aggiorna(); setInterval(aggiorna, 5000);
   if (obiettivo) { aggiornaObiettivo(); setInterval(aggiornaObiettivo, 20000); }
 })();

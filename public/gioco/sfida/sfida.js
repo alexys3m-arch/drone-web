@@ -908,7 +908,7 @@ function traccia(tipo) {
 }
 function fonte() {
   const q = new URLSearchParams(location.search), d = String(q.get('da') || q.get('utm_source') || '').toLowerCase();
-  if (/^(storia|stories|story)/.test(d)) return 'storia'; if (/^live|diretta/.test(d)) return 'live';
+  if (/^(storia|stories|story)/.test(d)) return 'storia'; if (/^live|diretta/.test(d)) return 'live'; if (d === 'sito') return 'sito';
   if (/^(ig|insta)/.test(d)) return 'instagram'; if (/^(tt|tiktok)/.test(d)) return 'tiktok'; if (/^(yt|youtube)/.test(d)) return 'youtube';
   const ua = navigator.userAgent || '', ref = (() => { try { return new URL(document.referrer).hostname; } catch (_) { return ''; } })();
   if (/Instagram/i.test(ua) || /instagram\.com$/.test(ref)) return 'instagram';
@@ -917,6 +917,24 @@ function fonte() {
   return ref ? 'altro' : 'diretto';
 }
 
+// ---------- gara a premi: banner con il conto alla rovescia e tesoro dei premi ----------
+function premio() {
+  const Z = window.QZPremio, b = $('premio'); if (!Z || !b || !Z.attivo) return;
+  b.hidden = false;
+  const conto = () => { $('premioConto').textContent = Z.aperta() ? 'chi è primo vince · chiude tra ' + Z.manca() : 'gara chiusa: il vincitore è nelle storie'; };
+  conto(); setInterval(conto, 1000);
+  $('premiLista').innerHTML = Z.premi.map(p => '<li><span class="ic">' + p.icona + '</span><span><b>' + p.titolo + '</b><small>' + p.testo + '</small></span><i>' + p.per + '</i></li>').join('');
+  $('premioCome').innerHTML = 'Il <b>1°</b> sceglie per primo: <b>ripresa drone gratis</b> o un gadget. <b>2°</b> e <b>3°</b> scelgono un gadget. Si chiude <b>' + Z.quando + '</b>.';
+  $('premioRegole').href = Z.regole;
+  b.addEventListener('click', () => {
+    suono('sblocca'); traccia('tesoro');
+    $('tesoro').hidden = false; const f = $('forziere'); f.classList.remove('aperto');
+    $('premiLista').querySelectorAll('li').forEach(li => li.classList.remove('su'));
+    setTimeout(() => { f.classList.add('aperto'); suono('maestro'); }, 350);
+    $('premiLista').querySelectorAll('li').forEach((li, i) => setTimeout(() => li.classList.add('su'), 800 + i * 260));
+  });
+  $('tesoroChiudi').addEventListener('click', () => { $('tesoro').hidden = true; });
+}
 function nuovaSfida() {
   suono('sblocca'); suono('tic');
   traccia('decollo');
@@ -989,6 +1007,8 @@ function finale() {
   $('frec').innerHTML = nuovo ? '<span class="nuovo">' + (prima ? 'Nuovo record!' : 'Primo record') + '</span>' : prima ? 'Il tuo record: <b>' + fmt(prima) + '</b>' : 'Riprova: ogni round è una nuova occasione.';
   $('frighe').innerHTML = ROUND.map((r, i) => '<li><i>' + (i + 1) + '</i><span><b>' + r.nome + '</b><small>' + (G.righe[i] ? G.righe[i].riga : '') + '</small></span><em>' + fmt(G.punti[i]) + '</em></li>').join('');
   $('fine').hidden = false; $('hud').classList.add('via');
+  const Z = window.QZPremio; $('premioFine').hidden = !(Z && Z.aperta());
+  if (Z && Z.aperta()) $('premioFine').innerHTML = '🏆 Chi è primo ' + Z.quando + ' vince una ripresa col drone. <a href="' + Z.regole + '" target="_blank" rel="noopener">Regole</a>';
   avviaVideo();
   $('segreto').hidden = true; $('pos').textContent = ''; $('lbmsg').textContent = '';
   const nome = leggi('qz_gioco_iniziali');
@@ -1031,6 +1051,18 @@ function classifica(top, mia) {
   const sopra = mia ? top.filter(e => e.punti > mia.punti) : [], vicino = sopra[sopra.length - 1];
   $('sfida').innerHTML = !mia ? (top[0] ? 'In testa <b>' + top[0].iniziali + '</b> con ' + fmt(top[0].punti) + '. Riesci a batterlo?' : '<b>Il primo posto è libero.</b>') : mia.posizione === 1 ? '<b>Sei in testa!</b> Ora tutti devono battere te.' : vicino ? 'Ti mancano <b>' + fmt(vicino.punti - mia.punti + 1) + ' punti</b> per superare ' + vicino.iniziali + '. L\'arco e l\'atterraggio da maestro valgono tanto.' : '';
 }
+// il codice del primo si vede dopo aver toccato "Segui" su Instagram e TikTok (la verifica vera la fa Alessio alla premiazione)
+function mostraCodice(codice) {
+  const Z = window.QZPremio, el = $('segreto'); el.hidden = false;
+  const social = Z ? Z.social : [], fatti = social.filter(s => leggi(s.chiave)).length;
+  if (social.length && fatti < social.length) {
+    el.innerHTML = '<p class="sblocca"><b>Sei primo!</b> Per sbloccare il tuo <b>codice segreto</b> seguimi su Instagram e TikTok:</p><div class="segui">' +
+      social.map(s => '<a href="' + s.url + '" target="_blank" rel="noopener" data-chiave="' + s.chiave + '"' + (leggi(s.chiave) ? ' class="fatto"' : '') + '>' + (leggi(s.chiave) ? '✓ ' : 'Segui su ') + s.nome + '</a>').join('') + '</div>';
+    el.querySelectorAll('a[data-chiave]').forEach(a => a.addEventListener('click', () => { scrivi(a.dataset.chiave, '1'); traccia(a.dataset.chiave === 'qz_segue_ig' ? 'segui_ig' : 'segui_tt'); setTimeout(() => mostraCodice(codice), 400); }));
+    return;
+  }
+  el.innerHTML = '<p class="aperto"><b class="cod">' + codice + '</b> Fai uno screen e tienilo per te.' + (Z && Z.aperta() ? ' Se sei ancora primo ' + Z.quando + ', mandamelo in DM su Instagram: è la prova che sei tu.' : ' Mandamelo in DM su Instagram.') + '</p>';
+}
 async function carica() { try { const j = await chiama(); classifica(j.top || []); } catch (_) { $('podio').innerHTML = '<p class="vuoto">Classifica non raggiungibile adesso.</p>'; } }
 async function invia(auto) {
   const ini = String(auto || $('ini').value).toUpperCase().replace(/[^A-Z]/g, '');
@@ -1042,10 +1074,10 @@ async function invia(auto) {
     inviato = { iniziali: ini, punti: j.punti, posizione: j.posizione };
     $('lbf').hidden = true; $('pos').innerHTML = '<b>' + j.posizione + '°</b> in classifica su ' + fmt(j.totale) + ' · ' + ini;
     classifica(j.top || [], inviato);
-    if (j.codice) { suono('primo'); scrivi('qz_sfida_codice', JSON.stringify({ codice: j.codice, iniziali: ini })); $('segreto').hidden = false; $('segreto').innerHTML = '<p class="aperto"><b class="cod">' + j.codice + '</b> Sei primo: fai uno screen e tienilo per te. Se resti in testa fino alla fine, mandamelo in DM.</p>'; }
+    if (j.codice) { suono('primo'); scrivi('qz_sfida_codice', JSON.stringify({ codice: j.codice, iniziali: ini })); mostraCodice(j.codice); }
   } catch (e) {
     $('lbf').querySelector('button').disabled = false; $('lbf').hidden = false; $('pos').textContent = '';
-    $('lbmsg').textContent = e.codice === 'iniziali' ? 'Queste iniziali non si possono usare.' : e.codice === 'troppe' ? 'Troppe partite di fila: riprova tra qualche minuto.' : 'Non riesco a salvare adesso.';
+    $('lbmsg').textContent = e.codice === 'chiusa' ? 'La gara è chiusa: il vincitore lo annuncio nelle storie.' : e.codice === 'iniziali' ? 'Queste iniziali non si possono usare.' : e.codice === 'troppe' ? 'Troppe partite di fila: riprova tra qualche minuto.' : 'Non riesco a salvare adesso.';
     carica();
   }
 }
@@ -1079,6 +1111,7 @@ function avvia() {
   const rec = parseInt(leggi('qz_sfida_record') || '0', 10);
   chiama().then(j => { const t = j.top && j.top[0]; $('primato').innerHTML = [rec ? 'Il tuo record: <b>' + fmt(rec) + '</b>' : '', t ? 'In testa: <b>' + t.iniziali + '</b> con ' + fmt(t.punti) : 'Il primo posto è libero'].filter(Boolean).join('<br>'); }).catch(() => { if (rec) $('primato').innerHTML = 'Il tuo record: <b>' + fmt(rec) + '</b>'; });
   traccia('apertura'); traccia('da_' + fonte());
+  premio();
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.href; traccia(h.includes('ig.me') ? 'dm' : h.includes('instagram.com') ? 'instagram' : h.includes('tiktok.com') ? 'tiktok' : ''); }, true);
   window.__sfida = { G, tick, render, nuovaSfida, via, get round() { return G.round; } };
   if (AUTO && !REC) setTimeout(nuovaSfida, 600);

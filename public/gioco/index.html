@@ -17,6 +17,41 @@
 <style>
   /* ---- solo per la sfida in tre round ---- */
   #hud.via{opacity:0}
+  /* gara a premi */
+  .premio{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;text-align:left;background:linear-gradient(135deg,rgba(255,210,31,.22),rgba(201,162,39,.08));border:1.5px solid var(--giallo);color:var(--crema);font:inherit;cursor:pointer;width:100%}
+  .premio[hidden]{display:none}
+  .premio .tr{font-size:26px;line-height:1;animation:brilla 1.6s ease-in-out infinite}
+  @keyframes brilla{50%{transform:scale(1.12) rotate(-6deg)}}
+  .premio .tx{flex:1;min-width:0}.premio b{display:block;font:800 15px/1.15 'Syne',sans-serif}
+  .premio small{display:block;margin-top:2px;font:700 11px 'Space Mono',monospace;color:var(--giallo)}
+  .premio em{flex:none;font-style:normal;font:800 11.5px 'Syne',sans-serif;background:var(--giallo);color:#111113;padding:7px 9px;border-radius:10px}
+  #tesoro{align-items:center;text-align:center;gap:10px;z-index:7;background:radial-gradient(120% 70% at 50% 20%,rgba(201,162,39,.25),rgba(201,162,39,0) 60%),var(--nero)}
+  #tesoro>*{flex-shrink:0}
+  #tesoro .tag{align-self:stretch;text-align:left}
+  #tesoro h2{font:800 28px/1 'Syne',sans-serif;margin:4px 0 0}
+  .forziere{position:relative;width:150px;height:120px;margin-top:14px}
+  .forziere .cassa{position:absolute;left:10px;right:10px;bottom:0;height:62px;border-radius:8px 8px 12px 12px;background:linear-gradient(#a8742a,#6e4615);border:3px solid #ffd21f;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25)}
+  .forziere .cassa::after{content:"";position:absolute;left:50%;top:10px;width:18px;height:22px;margin-left:-9px;border-radius:4px;background:#ffd21f;box-shadow:0 0 0 3px #6e4615}
+  .forziere .coperchio{position:absolute;left:6px;right:6px;bottom:58px;height:40px;border-radius:40px 40px 6px 6px;background:linear-gradient(#c58a33,#7c5019);border:3px solid #ffd21f;transform-origin:10% 100%;transition:transform .7s cubic-bezier(.2,1.6,.4,1);z-index:2}
+  .forziere .luce{position:absolute;left:50%;bottom:58px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff6c8;box-shadow:0 0 0 0 rgba(255,214,90,.0);transition:box-shadow .8s ease .2s}
+  .forziere.aperto .coperchio{transform:rotate(-58deg) translate(-8px,-6px)}
+  .forziere.aperto .luce{box-shadow:0 0 60px 46px rgba(255,214,90,.55)}
+  .premi{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;width:100%}
+  .premi li{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(244,243,240,.06);border:1px solid rgba(201,162,39,.4);opacity:0;transform:translateY(24px) scale(.9)}
+  .premi li.su{opacity:1;transform:none;transition:opacity .4s,transform .5s cubic-bezier(.2,1.6,.4,1)}
+  .premi .ic{flex:none;font-size:28px}.premi b{display:block;font:800 15px/1.15 'Syne',sans-serif}
+  .premi small{display:block;font-size:12.5px;color:rgba(244,243,240,.72);margin-top:2px}
+  .premi i{flex:none;font:700 10px 'Space Mono',monospace;font-style:normal;color:#111113;background:var(--giallo);padding:3px 6px;border-radius:6px;text-transform:uppercase}
+  #tesoro .come{margin:2px 0 0;font-size:13.5px;color:rgba(244,243,240,.85)}
+  .passi3{margin:0;padding:0 0 0 20px;text-align:left;font-size:13.5px;line-height:1.45;align-self:stretch}
+  #tesoro .nota{margin:0;font-size:12px;color:rgba(244,243,240,.6)}#tesoro .nota a{color:var(--giallo)}
+  #tesoro button{margin-top:4px}
+  .premioFine{margin:8px 0 0;text-align:center;font-size:12.5px;line-height:1.35;color:var(--giallo)}
+  .premioFine[hidden]{display:none}.premioFine a{color:var(--crema)}
+  #segreto .sblocca{margin:0;font-size:12.5px;text-align:center;line-height:1.4}
+  #segreto .segui{display:flex;gap:8px;margin-top:8px}
+  #segreto .segui a{flex:1;text-decoration:none;text-align:center;padding:9px 6px;border-radius:12px;background:var(--oro);color:#111113;font:800 13px 'Syne',sans-serif}
+  #segreto .segui a.fatto{background:rgba(57,210,122,.2);color:#9ff0c4;border:1px solid #39d27a}
   /* anteprima dello scatto: la foto vista dal drone entra in basso a sinistra */
   #scatto{position:absolute;z-index:4;left:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);width:46%;max-width:190px;margin:0;padding:6px 6px 0;background:#f5eee0;border-radius:4px;box-shadow:0 0 0 3px #fff,0 14px 30px rgba(0,0,0,.6);transform:translate(-130%,0) rotate(-8deg);transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
   #scatto.on{transform:translate(0,0) rotate(-4deg)}
@@ -86,6 +121,8 @@
   #fine .social{display:flex;gap:8px;margin-top:10px;align-items:center}
   #fine .social span{flex:1;font:800 12.5px/1.1 'Syne',sans-serif}
   #fine .social a{flex:none;border-radius:12px;padding:9px 11px;text-decoration:none;background:var(--oro);color:var(--nero);font:800 12.5px/1 'Syne',sans-serif}
+  @media (max-height:700px){#tesoro{gap:7px}.forziere{transform:scale(.8);margin:0 0 -18px}
+    #start .round3{margin-top:10px;gap:6px}#start .round3 li{padding:7px 12px}#start .round3 small{display:none}#start .round3 i{width:26px;height:26px;font-size:13px}.premio{margin-top:10px;padding:8px 12px}#start .sub{display:none}}
 </style>
 </head>
 <body>
@@ -105,6 +142,7 @@
     <div class="tag">Quota Zero · minigioco</div>
     <h1>La sfida<br>del <em>pilota</em>.</h1>
     <p class="sub">Tre prove con il drone, un solo punteggio in classifica.</p>
+    <button class="premio" id="premio" type="button" hidden><span class="tr" aria-hidden="true">🏆</span><span class="tx"><b>Vinci una ripresa col drone</b><small id="premioConto"></small></span><em>Apri il tesoro</em></button>
     <ol class="round3">
       <li><i>1</i><span><b>Le riprese del matrimonio</b><small>Segui le manovre, senza scatti</small></span></li>
       <li><i>2</i><span><b>Troppo vicino</b><small>Radente sul mare, e l'arco di roccia</small></span></li>
@@ -121,6 +159,21 @@
     <p class="primato" id="primato"></p>
     <div class="sp"></div>
     <button id="go">Inizia la sfida</button>
+  </section>
+
+  <section id="tesoro" class="ov" hidden>
+    <div class="tag">Gara a premi · La sfida del pilota</div>
+    <div class="forziere" id="forziere" aria-hidden="true"><i class="coperchio"></i><i class="cassa"></i><i class="luce"></i></div>
+    <h2>In palio</h2>
+    <ul class="premi" id="premiLista"></ul>
+    <p class="come" id="premioCome"></p>
+    <ol class="passi3">
+      <li>Gioca e arriva <b>primo</b> in classifica.</li>
+      <li>Segui <b>Instagram</b> e <b>TikTok</b>: così sblocchi il tuo codice segreto.</li>
+      <li>Alla chiusura mandami il codice in <b>DM su Instagram</b>.</li>
+    </ol>
+    <p class="nota"><a id="premioRegole" href="/gioco/regole/" target="_blank" rel="noopener">Regolamento</a> · Iniziativa non sponsorizzata da Instagram o TikTok.</p>
+    <button id="tesoroChiudi" type="button">Gioca per vincere</button>
   </section>
 
   <section id="intro" class="ov" hidden>
@@ -156,6 +209,7 @@
         <ol id="lbl"></ol>
         <p id="sfida" aria-live="polite"></p>
         <div id="segreto" hidden></div>
+        <p class="premioFine" id="premioFine" hidden></p>
       </section>
       <div class="azioni"><button id="again">Rigioca la sfida</button></div>
       <p class="vero">Hai visto quanto è difficile? Le riprese vere le faccio io: <a href="https://ig.me/m/quota.zero.drone" target="_blank" rel="noopener">scrivimi in DM</a>.</p>
@@ -185,6 +239,7 @@ window.QZMotore = {
 };
 </script>
 <script src="/gioco/scenari/matrimonio.js"></script>
+<script src="/gioco/premio.js"></script>
 <script src="/gioco/sfida/vista3d.js"></script>
 <script src="/gioco/sfida/sfida.js"></script>
 <script>

@@ -265,3 +265,15 @@ test('sfida: penalità per schianto e vela, mai sotto zero; dati impossibili rif
   assert.equal(valutaPartita('sfida', vela), null);
   assert.equal(valutaPartita('sfida', { riprese: [1, 1, 1, 1] }), null);
 });
+
+test('sfida: la gara a premi si chiude da sola alla scadenza', async () => {
+  const { eventoAperto } = require('../src/gioco/dominio/classifica');
+  assert.equal(eventoAperto('sfida', new Date('2026-12-11T18:59:00Z')), true);
+  assert.equal(eventoAperto('sfida', new Date('2026-12-11T19:00:01Z')), false);
+  assert.equal(eventoAperto('matrimonio', new Date('2030-01-01T00:00:00Z')), true);
+  const archivio = { aggiungi: async () => {}, taglia: async () => {}, quantiSopra: async () => 0, migliori: async () => [], conta: async () => 0 };
+  const dopo = await registraPunteggio({ evento: 'sfida', iniziali: 'ALE', dettaglio: SFIDA_OK }, { archivio, nuovoId: () => 'abc', adesso: new Date('2026-12-12T10:00:00Z') });
+  assert.equal(dopo.errore, 'chiusa');
+  const l = await leggiClassifica('sfida', { archivio, adesso: new Date('2026-12-12T10:00:00Z') });
+  assert.equal(l.aperta, false);
+});

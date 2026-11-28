@@ -5,15 +5,15 @@ const { EVENTI, IN_CLASSIFICA, CONSERVA, eventoValido, eventoAperto, normalizzaI
 
 const daMembro = (m) => ({ iniziali: String(m.membro).slice(0, 3), punti: Number(m.punti) });
 
-async function leggiClassifica(evento, { archivio }) {
+async function leggiClassifica(evento, { archivio, adesso = new Date() }) {
   const [migliori, totale] = await Promise.all([archivio.migliori(evento, IN_CLASSIFICA), archivio.conta(evento)]);
-  return { evento, aperta: EVENTI[evento].aperta, totale, top: migliori.map(daMembro) };
+  return { evento, aperta: eventoAperto(evento, adesso), ...(EVENTI[evento].chiude ? { chiude: EVENTI[evento].chiude } : {}), totale, top: migliori.map(daMembro) };
 }
 
-async function registraPunteggio(richiesta, { archivio, limite, nuovoId }) {
+async function registraPunteggio(richiesta, { archivio, limite, nuovoId, adesso = new Date() }) {
   const { evento, iniziali, dettaglio, impronta } = richiesta || {};
   if (!eventoValido(evento)) return { errore: 'evento' };
-  if (!eventoAperto(evento)) return { errore: 'chiusa' };
+  if (!eventoAperto(evento, adesso)) return { errore: 'chiusa' };
   const ini = normalizzaIniziali(iniziali);
   if (!ini) return { errore: 'iniziali' };
   const partita = valutaPartita(evento, dettaglio);
@@ -23,7 +23,7 @@ async function registraPunteggio(richiesta, { archivio, limite, nuovoId }) {
   const id = nuovoId();
   await archivio.aggiungi(evento, ini + ':' + id, partita.punti);
   await archivio.taglia(evento, CONSERVA);
-  const [sopra, classifica] = await Promise.all([archivio.quantiSopra(evento, partita.punti), leggiClassifica(evento, { archivio })]);
+  const [sopra, classifica] = await Promise.all([archivio.quantiSopra(evento, partita.punti), leggiClassifica(evento, { archivio, adesso })]);
   const esito = { punti: partita.punti, posizione: sopra + 1, totale: classifica.totale, top: classifica.top };
   // Codice segreto: solo a chi entra al primo posto. Il vincitore finale è per forza uno di loro.
   // Sono le prime lettere dell'identificativo salvato in classifica ("ABC:<id>"), che la classifica pubblica non mostra mai.

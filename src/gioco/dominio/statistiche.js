@@ -10,7 +10,8 @@ const TIPI = Object.freeze([
   'classifica',    // entrato in classifica
   'instagram', 'tiktok', 'dm', 'condividi',
   // da dove arriva chi apre il gioco (una sola volta per apertura)
-  'da_instagram', 'da_tiktok', 'da_youtube', 'da_storia', 'da_live', 'da_diretto', 'da_altro',
+  'da_instagram', 'da_tiktok', 'da_youtube', 'da_storia', 'da_live', 'da_sito', 'da_diretto', 'da_altro',
+  'tesoro', 'segui_ig', 'segui_tt',   // gara a premi: tesoro aperto, pulsanti Segui toccati per sbloccare il codice
   'passo2', 'passo3', 'passo4', // pop-up finali visti: prossimo minigioco, grado, riprese vere
   'missione',      // missione dell'evento compiuta
   'muto',          // suoni spenti

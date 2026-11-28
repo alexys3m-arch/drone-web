@@ -6,7 +6,8 @@ const P = require('../../../public/gioco/punteggio');
 const EVENTI = Object.freeze({
   matrimonio: Object.freeze({ momenti: 4, aperta: true }),
   // la sfida in tre round: matrimonio (4 riprese), volo radente, atterraggio sul catamarano
-  sfida: Object.freeze({ momenti: 4, aperta: true, sfida: true }),
+  // gara a premi: la classifica si chiude da sola alla scadenza (stessa data di public/gioco/premio.js)
+  sfida: Object.freeze({ momenti: 4, aperta: true, sfida: true, chiude: '2026-12-11T19:00:00Z' }),
 });
 
 const IN_CLASSIFICA = 10;   // righe mostrate
@@ -19,8 +20,9 @@ function eventoValido(id) {
   return typeof id === 'string' && Object.prototype.hasOwnProperty.call(EVENTI, id);
 }
 
-function eventoAperto(id) {
-  return eventoValido(id) && EVENTI[id].aperta;
+function eventoAperto(id, adesso = new Date()) {
+  if (!eventoValido(id) || !EVENTI[id].aperta) return false;
+  return !EVENTI[id].chiude || adesso.getTime() < new Date(EVENTI[id].chiude).getTime();
 }
 
 function normalizzaIniziali(valore) {
