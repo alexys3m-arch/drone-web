@@ -294,7 +294,7 @@ function creaR1() {
     luce(.22);
   }
   const R = {
-    nome: 'Le riprese del matrimonio', comandi: 'leva', finito: false, tick, disegna,
+    nome: 'Le riprese del matrimonio', comandi: 'leva', finito: false, tick, disegna, stato: S,
     punti: () => parziale().totale,
     risultato() {
       SC.momenti.forEach((m, i) => { if (S.got[i]) G.foto.push({ src: S.got[i], titolo: m.s }); });
