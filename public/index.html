@@ -24,6 +24,7 @@ gtag('config','AW-18494564224');
 gtag('config','G-0RN6LP6RPF');
 </script>
 <script src="assets/js/consenso/consent.js" defer></script>
+<script src="/gioco/premio.js" defer></script>
 <script src="assets/js/contatto/form-prefill.js" defer></script>
 <script src="assets/js/presentazione/altimeter.js" defer></script>
 
@@ -121,10 +122,35 @@ gtag('config','G-0RN6LP6RPF');
   </section>
 
   <!-- GARA A PREMI DEL MINIGIOCO (fino a venerdì 11 dicembre 2026, poi togliere) -->
-  <a class="qz-premio" href="/gioco/?da=sito">
-    <span class="qz-premio__ic" aria-hidden="true">🏆</span>
-    <span class="qz-premio__tx"><b>Prova a vincere una ripresa col drone</b><small>Gioca al minigioco gratis: chi è primo venerdì 11 dicembre alle 20:00 vince.</small></span>
-    <span class="qz-premio__cta">Gioca <span aria-hidden="true">→</span></span>
+  <a class="qz-premio" href="/gioco/?da=sito" data-qz-premio>
+    <svg class="qz-premio__forziere" viewBox="0 0 160 134" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="qzhLegno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5f28"/><stop offset=".55" stop-color="#6e3f17"/><stop offset="1" stop-color="#4a280c"/></linearGradient>
+  <linearGradient id="qzhOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd21f"/><stop offset=".72" stop-color="#c9a227"/><stop offset="1" stop-color="#7d5e0c"/></linearGradient>
+  <linearGradient id="qzhOroV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a12"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#9a7614"/></linearGradient>
+  <linearGradient id="qzhVelluto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b1b2a"/><stop offset="1" stop-color="#3d0a12"/></linearGradient>
+  <radialGradient id="qzhMucchio" cx=".5" cy=".9" r=".8"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd21f"/><stop offset="1" stop-color="#b8860b"/></radialGradient>
+  <clipPath id="qzhClip"><path d="M4 58V30C4 12 38 3 80 3s76 9 76 27v28z"/></clipPath></defs><g transform="translate(0 58)">
+  <rect x="6" y="2" width="148" height="70" rx="6" fill="url(#qzhLegno)"/>
+  <path d="M6 26H154M6 48H154" stroke="#2e1806" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M46 14h12M98 36h14M50 58h16M104 16h8" stroke="#c98a45" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="2" y="0" width="156" height="9" rx="3" fill="url(#qzhOro)" stroke="#6e520c"/>
+  <rect x="2" y="66" width="156" height="10" rx="3" fill="url(#qzhOro)" stroke="#6e520c"/>
+  <rect x="22" y="0" width="14" height="76" fill="url(#qzhOroV)" stroke="#6e520c"/>
+  <rect x="124" y="0" width="14" height="76" fill="url(#qzhOroV)" stroke="#6e520c"/>
+  <g fill="#fff6c8" stroke="#7d5e0c" stroke-width=".8"><circle cx="29" cy="17" r="2.2"/><circle cx="29" cy="37" r="2.2"/><circle cx="29" cy="57" r="2.2"/><circle cx="131" cy="17" r="2.2"/><circle cx="131" cy="37" r="2.2"/><circle cx="131" cy="57" r="2.2"/></g>
+  <rect x="63" y="5" width="34" height="38" rx="7" fill="url(#qzhOro)" stroke="#6e520c" stroke-width="1.5"/>
+  <circle cx="80" cy="20" r="4.6" fill="#2a1606"/><path d="M77.6 22h4.8l1.6 11h-8z" fill="#2a1606"/></g>
+  <path d="M4 58V30C4 12 38 3 80 3s76 9 76 27v28z" fill="url(#qzhLegno)" stroke="#3a1f08" stroke-width="1.5"/>
+  <path d="M16 22C44 11 116 11 144 22" fill="none" stroke="#d39a55" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M5 40C40 33 120 33 155 40" fill="none" stroke="#2e1806" stroke-opacity=".5" stroke-width="2"/>
+  <g clip-path="url(#qzhClip)"><rect x="22" y="0" width="14" height="60" fill="url(#qzhOroV)" stroke="#6e520c"/><rect x="124" y="0" width="14" height="60" fill="url(#qzhOroV)" stroke="#6e520c"/></g>
+  <g fill="#fff6c8" stroke="#7d5e0c" stroke-width=".8"><circle cx="29" cy="22" r="2.2"/><circle cx="29" cy="40" r="2.2"/><circle cx="131" cy="22" r="2.2"/><circle cx="131" cy="40" r="2.2"/></g>
+  <rect x="2" y="49" width="156" height="10" rx="3" fill="url(#qzhOro)" stroke="#6e520c"/>
+  <rect x="69" y="40" width="22" height="24" rx="5" fill="url(#qzhOro)" stroke="#6e520c" stroke-width="1.5"/>
+  <circle cx="80" cy="50" r="3" fill="#7d5e0c"/></svg>
+    <span class="qz-premio__tx"><span class="qz-premio__eti">Gara a premi · fino all'11 dicembre</span><b>Vinci una ripresa col drone</b><small>Gioca gratis al minigioco: chi è primo in classifica alla chiusura vince.</small></span>
+    <span class="qz-premio__conto" data-qz-conto="lungo" aria-label="Tempo alla chiusura"></span>
+    <span class="qz-premio__cta">Gioca e vinci <span aria-hidden="true">→</span></span>
   </a>
 
   <div id="qz-consent-slot"></div>

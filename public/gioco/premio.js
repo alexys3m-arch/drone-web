@@ -25,5 +25,18 @@ P.manca = () => {
   const s = Math.max(0, Math.floor((P.fine() - Date.now()) / 1000)), g = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return g ? g + ' g ' + h + ' h' : h ? h + ' h ' + m + ' min' : m + ' min ' + (s % 60) + ' s';
 };
+// giorni, ore, minuti, secondi che mancano (per le caselle del conto alla rovescia)
+P.parti = () => { const t = Math.max(0, Math.floor((P.fine() - Date.now()) / 1000)); return { g: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 }; };
+const due = n => String(n).padStart(2, '0');
+// caselle: <span><b>12</b>g</span> ...
+P.caselle = (lunghe) => { const p = P.parti(), n = lunghe ? ['giorni', 'ore', 'min', 'sec'] : ['g', 'h', 'm', 's']; return [[p.g, n[0]], [due(p.h), n[1]], [due(p.m), n[2]], [due(p.s), n[3]]].map(x => '<span><b>' + x[0] + '</b>' + x[1] + '</span>').join(''); };
 window.QZPremio = P;
+// su qualsiasi pagina: [data-qz-conto] diventa il conto alla rovescia, [data-qz-premio] sparisce a gara chiusa
+function avvia() {
+  // gli elementi si cercano a ogni giro: alcune pagine ridisegnano il contenuto dopo il caricamento
+  const nascondi = () => document.querySelectorAll('[data-qz-premio]').forEach(e => { e.hidden = true; e.style.display = 'none'; });
+  const t = () => { if (!P.aperta()) { nascondi(); return; } document.querySelectorAll('[data-qz-conto]').forEach(e => { const c = P.caselle(e.dataset.qzConto === 'lungo'); if (e.innerHTML !== c) e.innerHTML = c; }); };
+  t(); if (P.aperta()) setInterval(t, 1000);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();

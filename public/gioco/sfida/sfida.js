@@ -921,19 +921,59 @@ function fonte() {
 function premio() {
   const Z = window.QZPremio, b = $('premio'); if (!Z || !b || !Z.attivo) return;
   b.hidden = false;
-  const conto = () => { $('premioConto').textContent = Z.aperta() ? 'chi è primo vince · chiude tra ' + Z.manca() : 'gara chiusa: il vincitore è nelle storie'; };
-  conto(); setInterval(conto, 1000);
-  $('premiLista').innerHTML = Z.premi.map(p => '<li><span class="ic">' + p.icona + '</span><span><b>' + p.titolo + '</b><small>' + p.testo + '</small></span><i>' + p.per + '</i></li>').join('');
+  if (!Z.aperta()) $('premioConto').textContent = 'gara chiusa: il vincitore è nelle storie';
+  $('premiLista').innerHTML = Z.premi.map((p, i) => '<li' + (i === 0 ? ' class="top"' : '') + '><span class="ic">' + p.icona + '</span><span><b>' + p.titolo + '</b><small>' + p.testo + '</small></span><i>' + p.per + '</i></li>').join('');
   $('premioCome').innerHTML = 'Il <b>1°</b> sceglie per primo: <b>ripresa drone gratis</b> o un gadget. <b>2°</b> e <b>3°</b> scelgono un gadget. Si chiude <b>' + Z.quando + '</b>.';
   $('premioRegole').href = Z.regole;
+  const T = $('tesoro'), f = $('forziere'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stato = 'chiuso', attesa = 0, timer = [];
+  const dopo = (ms, fn) => timer.push(setTimeout(fn, ms));
+  // monete e stelline che volano fuori dal forziere
+  function monete() {
+    const v = $('volo'); v.innerHTML = '';
+    for (let k = 0; k < 26; k++) {
+      const st = k % 4 === 0, a = -Math.PI / 2 + (Math.random() - .5) * 2.3, d = 70 + Math.random() * 90;
+      const e = document.createElement('i'); if (st) { e.className = 'st'; e.textContent = '✦'; }
+      e.style.cssText = '--x:' + Math.round(Math.cos(a) * d * 1.3) + 'px;--y:' + Math.round(Math.sin(a) * d) + 'px;--r:' + Math.round((Math.random() - .5) * 720) + 'deg;--d:' + (Math.random() * .25).toFixed(2) + 's;--t:' + (0.9 + Math.random() * .6).toFixed(2) + 's';
+      v.appendChild(e);
+    }
+  }
+  function apri() {
+    if (stato !== 'chiuso') return; stato = 'apre'; clearTimeout(attesa); T.classList.add('apre');
+    f.classList.remove('galleggia');
+    const via = () => {
+      suono('maestro'); f.classList.remove('scuoti'); f.classList.add('aperto'); if (!calmo) monete();
+      $('tesoroTitolo').innerHTML = 'In <em>palio</em>';
+      // il forziere sale in cima (FLIP) e i premi escono uno alla volta
+      dopo(calmo ? 0 : 900, () => {
+        const y0 = f.getBoundingClientRect().top;
+        T.classList.remove('attesa');
+        T.querySelectorAll('.dopo').forEach(e => { if (e.id !== 'premiLista') e.classList.add('sfuma'); });
+        const y1 = f.getBoundingClientRect().top;
+        f.style.transition = 'none'; f.style.translate = '0 ' + (y0 - y1) + 'px'; f.offsetWidth;
+        f.style.transition = ''; f.style.translate = '';
+        $('premiLista').querySelectorAll('li').forEach((li, i) => dopo(250 + i * 280, () => { li.classList.add('su'); suono('tic'); }));
+        dopo(250 + Z.premi.length * 280 + 200, () => T.querySelectorAll('.dopo.sfuma').forEach(e => e.classList.add('vista')));
+        stato = 'aperto';
+      });
+    };
+    if (calmo) via(); else { f.classList.add('scuoti'); suono('tic'); dopo(250, () => suono('tic')); dopo(720, via); }
+  }
+  function reset() {
+    timer.forEach(clearTimeout); timer = []; stato = 'chiuso';
+    f.className = 'forziere galleggia'; f.style.translate = ''; $('volo').innerHTML = '';
+    T.classList.remove('apre'); T.classList.add('attesa'); $('tesoroTitolo').innerHTML = 'Cosa c\'è <em>dentro</em>?';
+    T.querySelectorAll('.dopo').forEach(e => e.classList.remove('sfuma', 'vista'));
+    $('premiLista').querySelectorAll('li').forEach(li => li.classList.remove('su'));
+  }
+  f.addEventListener('click', apri);
+  f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
   b.addEventListener('click', () => {
     suono('sblocca'); traccia('tesoro');
-    $('tesoro').hidden = false; const f = $('forziere'); f.classList.remove('aperto');
-    $('premiLista').querySelectorAll('li').forEach(li => li.classList.remove('su'));
-    setTimeout(() => { f.classList.add('aperto'); suono('maestro'); }, 350);
-    $('premiLista').querySelectorAll('li').forEach((li, i) => setTimeout(() => li.classList.add('su'), 800 + i * 260));
+    reset(); T.hidden = false; T.scrollTop = 0;
+    attesa = setTimeout(apri, 3200); // se non lo tocca, si apre da solo
   });
-  $('tesoroChiudi').addEventListener('click', () => { $('tesoro').hidden = true; });
+  $('tesoroChiudi').addEventListener('click', () => { reset(); clearTimeout(attesa); T.hidden = true; });
 }
 function nuovaSfida() {
   suono('sblocca'); suono('tic');
