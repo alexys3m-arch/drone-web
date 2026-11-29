@@ -127,6 +127,18 @@ const S = {
     const n = record ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99];
     n.forEach((f, i) => nota(f, .1 + i * .11, i === n.length - 1 ? .7 : .25, { tipo: 'triangle', vol: .18 }));
   },
+  // forziere della gara: colpo sordo di legno mentre trema
+  bussa() { rumore(0, .12, { vol: .5, freq: 260, q: .7, tipo: 'lowpass' }); nota(120, 0, .14, { tipo: 'sine', vol: .22, f2: 70 }); nota(900, 0, .03, { tipo: 'triangle', vol: .03 }); },
+  // apertura: cigolio, soffio, accordo magico in salita, tintinnio di monete
+  forziere() {
+    nota(150, 0, .32, { tipo: 'sawtooth', vol: .035, f2: 290, att: .03 }); rumore(0, .3, { vol: .08, freq: 1100, q: 7 });
+    rumore(.12, .75, { vol: .16, freq: 1600, q: .45 });
+    [261.63, 329.63, 392].forEach(f => nota(f, .18, 1.5, { tipo: 'triangle', vol: .07, att: .08 }));
+    [1046.5, 1318.5, 1568, 1975.5, 2349.3, 2637, 3136].forEach((f, i) => nota(f, .2 + i * .045, .7, { tipo: 'sine', vol: .07 }));
+    for (let i = 0; i < 14; i++) { const t = .3 + Math.random() * .9, f = 2400 + Math.random() * 2200; nota(f, t, .09, { tipo: 'triangle', vol: .045 }); nota(f * 1.5, t + .01, .06, { tipo: 'sine', vol: .02 }); }
+  },
+  // un premio che esce: pop e nota che sale a ogni premio
+  premioEsce(i) { const f = [783.99, 987.77, 1174.66, 1567.98][Math.min(i || 0, 3)]; rumore(0, .06, { vol: .12, freq: 1800, q: 1.2 }); nota(f, .02, .35, { tipo: 'triangle', vol: .14 }); nota(f * 2, .02, .25, { tipo: 'sine', vol: .05 }); },
   primo() { [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => nota(f, i * .09, .4, { tipo: 'triangle', vol: .17 })); },
   missione() { [659.25, 880, 1318.5].forEach((f, i) => nota(f, i * .08, .35, { tipo: 'sine', vol: .18 })); },
 };

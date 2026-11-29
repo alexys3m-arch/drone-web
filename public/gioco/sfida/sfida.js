@@ -942,7 +942,7 @@ function premio() {
     if (stato !== 'chiuso') return; stato = 'apre'; clearTimeout(attesa); T.classList.add('apre');
     f.classList.remove('galleggia');
     const via = () => {
-      suono('maestro'); f.classList.remove('scuoti'); f.classList.add('aperto'); if (!calmo) monete();
+      suono('forziere'); f.classList.remove('scuoti'); f.classList.add('aperto'); if (!calmo) monete();
       $('tesoroTitolo').innerHTML = 'In <em>palio</em>';
       // il forziere sale in cima (FLIP) e i premi escono uno alla volta
       dopo(calmo ? 0 : 900, () => {
@@ -952,12 +952,12 @@ function premio() {
         const y1 = f.getBoundingClientRect().top;
         f.style.transition = 'none'; f.style.translate = '0 ' + (y0 - y1) + 'px'; f.offsetWidth;
         f.style.transition = ''; f.style.translate = '';
-        $('premiLista').querySelectorAll('li').forEach((li, i) => dopo(250 + i * 280, () => { li.classList.add('su'); suono('tic'); }));
+        $('premiLista').querySelectorAll('li').forEach((li, i) => dopo(250 + i * 280, () => { li.classList.add('su'); suono('premioEsce', i); }));
         dopo(250 + Z.premi.length * 280 + 200, () => T.querySelectorAll('.dopo.sfuma').forEach(e => e.classList.add('vista')));
         stato = 'aperto';
       });
     };
-    if (calmo) via(); else { f.classList.add('scuoti'); suono('tic'); dopo(250, () => suono('tic')); dopo(720, via); }
+    if (calmo) via(); else { f.classList.add('scuoti'); suono('bussa'); dopo(210, () => suono('bussa')); dopo(420, () => suono('bussa')); dopo(720, via); }
   }
   function reset() {
     timer.forEach(clearTimeout); timer = []; stato = 'chiuso';
