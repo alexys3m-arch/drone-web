@@ -9,9 +9,7 @@ const P = {
   quando: 'venerdì 11 dicembre alle 20:00',
   regole: '/gioco/regole/',
   premi: [
-    { icona: '🚁', titolo: 'Ripresa drone gratis', testo: 'Per la tua azienda, il tuo locale o un evento, a Roma e provincia', per: '1° posto' },
-    { icona: '🎖️', titolo: 'Patentino "Pilota d\'oro"', testo: 'Stampato in 3D con il tuo nome', per: 'gadget' },
-    { icona: '🔑', titolo: 'Portachiavi drone', testo: 'Stampato in 3D con il logo Quota Zero', per: 'gadget' },
+    { icona: '🚁', titolo: 'Ripresa drone gratis', testo: 'Video montato e foto dall’alto per una festa, uno shooting, la tua barca o la tua azienda. Roma e provincia.', per: '1° posto' },
   ],
   social: [
     { nome: 'Instagram', url: 'https://www.instagram.com/quota.zero.drone/', chiave: 'qz_segue_ig' },
