@@ -12,7 +12,8 @@
   /* Schermata da mostrare durante le dirette: classifica che si aggiorna da sola e obiettivo comune.
      Parametri: ?obiettivo=50 (partite da raggiungere oggi), ?premio=testo (cosa si sblocca),
      ?gara=no (solo classifica, senza il riquadro del premio: per le live, dove i premi si prendono per azzardo),
-     ?quadrato (riquadro compatto con i primi 3 e il sito, da mettere in un angolo della live; mai il premio). */
+     ?quadrato (riquadro compatto con i primi 3 e il sito, da mettere in un angolo della live; mai il premio),
+     ?striscia (come il quadrato ma largo e basso, 100x42: sta sopra il gioco nello schermo verticale della live). */
   body{background:var(--nero)}
   main{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
   .tag{display:flex;justify-content:space-between;align-items:center}
@@ -64,6 +65,19 @@
   .quadrato .cta{margin:0;padding:2vmin 1vmin 2.4vmin;border-radius:3.5vmin}
   .quadrato .cta span{font-size:5vmin}
   .quadrato .cta b{font-size:9.4vmin;margin-top:.3vmin}
+  /* striscia: record a sinistra, 2° e 3° a destra, sito sotto. --u è un centesimo della larghezza */
+  .striscia main{--u:min(1vw,2.38vh);width:calc(var(--u)*100);height:calc(var(--u)*42);padding:calc(var(--u)*1.8);gap:calc(var(--u)*1.6);border-width:calc(var(--u)*.6);border-radius:calc(var(--u)*3.5)}
+  .striscia h1{display:none}
+  .striscia ol{flex:1;min-height:0;grid-template-columns:48fr 52fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.6)}
+  .striscia ol li{justify-content:flex-start;align-items:center;gap:calc(var(--u)*2.2);padding:0 calc(var(--u)*2.4);border-radius:calc(var(--u)*2.4);font-size:calc(var(--u)*5.6)}
+  .striscia ol li .p{margin-left:auto}
+  html.quadrato.striscia ol li:first-child{grid-column:1;grid-row:1/3;justify-content:center;gap:0;padding:0;border-radius:calc(var(--u)*2.8);box-shadow:0 0 calc(var(--u)*2.5) rgba(255,210,31,.55)}
+  html.quadrato.striscia ol li:first-child::before{font-size:calc(var(--u)*3)}
+  html.quadrato.striscia ol li:first-child span{font-size:calc(var(--u)*11.5);line-height:1.05}
+  html.quadrato.striscia ol li:first-child .p{margin:0;font-size:calc(var(--u)*6.6);line-height:1}
+  .striscia .cta{display:flex;justify-content:center;align-items:baseline;gap:calc(var(--u)*2);padding:calc(var(--u)*1.3) 0;border-radius:calc(var(--u)*2.4);white-space:nowrap}
+  .striscia .cta span{font-size:calc(var(--u)*3.4)}
+  .striscia .cta b{font-size:calc(var(--u)*6);margin:0}
 </style>
 </head>
 <body>
@@ -89,9 +103,10 @@
   const obiettivo = Math.max(0, parseInt(q.get('obiettivo') || '0', 10)), premio = q.get('premio') || 'svelo il prossimo minigioco';
   const fmt = n => Number(n || 0).toLocaleString('it-IT', { useGrouping: 'always' });
   const $ = id => document.getElementById(id);
-  const quadrato = q.has('quadrato');
+  const striscia = q.has('striscia'), quadrato = striscia || q.has('quadrato');
   document.documentElement.classList.toggle('quadrato', quadrato);
-  if (quadrato) document.querySelector('.cta span').textContent = 'Riesci a batterlo? Gioca su';
+  document.documentElement.classList.toggle('striscia', striscia);
+  if (quadrato) document.querySelector('.cta span').textContent = striscia ? 'Batti il record su' : 'Riesci a batterlo? Gioca su';
   let prima = null;   // classifica precedente, per accorgersi di chi entra
   const chiave = e => e.iniziali + ':' + e.punti;
 
