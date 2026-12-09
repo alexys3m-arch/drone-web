@@ -924,7 +924,7 @@ function premio() {
   if (!Z.aperta()) $('premioConto').textContent = 'gara chiusa: il vincitore è nelle storie';
   $('premiLista').innerHTML = Z.premi.map((p, i) => '<li' + (i === 0 ? ' class="top"' : '') + '><span class="ic">' + p.icona + '</span><span><b>' + p.titolo + '</b><small>' + p.testo + '</small></span><i>' + p.per + '</i></li>').join('');
   $('premioCome').innerHTML = 'Un solo premio per il <b>1°</b> in classifica: una <b>ripresa col drone gratis</b>, per quello che vuoi tu. Si chiude <b>' + Z.quando + '</b>.';
-  $('premioRegole').href = Z.regole;
+  const rg = $('premioRegole'); if (rg) rg.href = Z.regole;
   const T = $('tesoro'), f = $('forziere'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let stato = 'chiuso', attesa = 0, timer = [];
   const dopo = (ms, fn) => timer.push(setTimeout(fn, ms));

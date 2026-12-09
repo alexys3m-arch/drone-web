@@ -7,7 +7,7 @@ const P = {
   evento: 'sfida',
   scadenza: '2026-12-11T20:00:00+01:00',
   quando: 'venerdì 11 dicembre alle 20:00',
-  regole: '/gioco/regole/',
+  regole: '/gioco/regole/',   // pagina eliminata il 9 dic 2026: da rifare prima di riattivare una gara
   premi: [
     { icona: '🚁', titolo: 'Ripresa drone gratis', testo: 'Video montato e foto dall’alto per una festa, uno shooting, la tua barca o la tua azienda. Roma e provincia.', per: '1° posto' },
   ],
