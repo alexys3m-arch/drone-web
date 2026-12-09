@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const P = {
-  attivo: true,
+  attivo: false,   // gara e premio tolti dal sito il 9 dic 2026: per riattivarli mettere true (e rimettere chiude in src/gioco/dominio/classifica.js)
   evento: 'sfida',
   scadenza: '2026-12-11T20:00:00+01:00',
   quando: 'venerdì 11 dicembre alle 20:00',
@@ -34,7 +34,8 @@ function avvia() {
   // gli elementi si cercano a ogni giro: alcune pagine ridisegnano il contenuto dopo il caricamento
   const nascondi = () => document.querySelectorAll('[data-qz-premio]').forEach(e => { e.hidden = true; e.style.display = 'none'; });
   const t = () => { if (!P.aperta()) { nascondi(); return; } document.querySelectorAll('[data-qz-conto]').forEach(e => { const c = P.caselle(e.dataset.qzConto === 'lungo'); if (e.innerHTML !== c) e.innerHTML = c; }); };
-  t(); if (P.aperta()) setInterval(t, 1000);
+  // a gara chiusa o spenta si continua a controllare: se la pagina ridisegna il blocco dopo il caricamento, rispunta e va nascosto di nuovo
+  t(); setInterval(t, P.aperta() ? 1000 : 500);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();

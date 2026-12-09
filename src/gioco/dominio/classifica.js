@@ -6,8 +6,8 @@ const P = require('../../../public/gioco/punteggio');
 const EVENTI = Object.freeze({
   matrimonio: Object.freeze({ momenti: 4, aperta: true }),
   // la sfida in tre round: matrimonio (4 riprese), volo radente, atterraggio sul catamarano
-  // gara a premi: la classifica si chiude da sola alla scadenza (stessa data di public/gioco/premio.js)
-  sfida: Object.freeze({ momenti: 4, aperta: true, sfida: true, chiude: '2026-12-11T19:00:00Z' }),
+  // gara a premi tolta il 9 dic 2026: la classifica resta aperta (per rimetterla a scadenza: chiude: '2026-12-11T19:00:00Z', stessa data di public/gioco/premio.js)
+  sfida: Object.freeze({ momenti: 4, aperta: true, sfida: true }),
 });
 
 const IN_CLASSIFICA = 10;   // righe mostrate
