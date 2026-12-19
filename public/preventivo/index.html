@@ -62,7 +62,7 @@
 <p id="avviso">Apertura del preventivo…</p>
 
 <div id="contenuto" hidden>
-  <p class="intro">Legga il preventivo (può ingrandirlo con due dita). In fondo scelga la formula e firmi.</p>
+  <p class="intro" id="intro">Legga il preventivo (può ingrandirlo con due dita). In fondo scelga la formula e firmi.</p>
   <div id="fogli"></div>
 
   <form id="modulo" novalidate>
@@ -79,7 +79,7 @@
           <option>Delegato</option>
         </select>
       </label>
-      <label class="spunta"><input type="checkbox" id="confermo" required><span>Accetto il preventivo, le condizioni e le modalità di pagamento</span></label>
+      <label class="spunta"><input type="checkbox" id="confermo" required><span id="testoConfermo">Accetto il preventivo, le condizioni e le modalità di pagamento</span></label>
       <button type="button" class="firma-box" id="apriFirma">Tocchi qui per firmare</button>
     </fieldset>
 
@@ -203,6 +203,13 @@ async function apri() {
     l.append(r, f.nome);
     return l;
   }));
+  if (dati.formule.length === 1) {
+    // un solo prezzo: niente scelta, la casella è già quella giusta
+    $('formule').querySelector('input').checked = true;
+    $('formule').hidden = true;
+    $('intro').textContent = 'Legga il preventivo (può ingrandirlo con due dita). In fondo firmi.';
+    if (dati.conferma) $('testoConfermo').textContent = dati.conferma;
+  }
   $('avviso').hidden = true; $('contenuto').hidden = false;
 }
 window.addEventListener('hashchange', () => location.reload());
@@ -229,7 +236,7 @@ function fogliFirmati(formula) {
     c.drawImage(firma, r.x + 14, r.y + r.h - firma.height * scala, firma.width * scala, firma.height * scala);
     const adesso = new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     c.fillStyle = '#1b1d21'; c.font = '7.5px "Segoe UI", -apple-system, Roboto, Arial, sans-serif';
-    c.fillText(`Accettato (${formula}) da ${$('nome').value.trim()}, ${$('qualita').value.toLowerCase()}, il ${adesso}`, dati.nota.x, dati.nota.y, dati.nota.w);
+    c.fillText(`${dati.formule.length === 1 ? 'Accettato e autorizzato' : `Accettato (${formula})`} da ${$('nome').value.trim()}, ${$('qualita').value.toLowerCase()}, il ${adesso}`, dati.nota.x, dati.nota.y, dati.nota.w);
     return tela;
   });
 }
